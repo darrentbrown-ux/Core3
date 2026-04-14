@@ -15,10 +15,10 @@ require("scripts.managers.planet.regions")
 
 corellia_regions = {
 	-- No Build Zones
-	{"northedge_corellia_nobuild", -8000, 7640, {RECTANGLE, 8000, 8000}, NOBUILDZONEAREA},
-	{"westegde_corellia_nobuild", -8000, -7640, {RECTANGLE, -7640, 7640}, NOBUILDZONEAREA},
-	{"southedge_corellia_nobuild", -7995, -8000, {RECTANGLE, 8000, -7640}, NOBUILDZONEAREA},
-	{"eastedge_corellia_nobuild", 7640, -7640, {RECTANGLE, 8000, 7640}, NOBUILDZONEAREA},
+--	{"northedge_corellia_nobuild", -8000, 7640, {RECTANGLE, 8000, 8000}, NOBUILDZONEAREA},
+--	{"westegde_corellia_nobuild", -8000, -7640, {RECTANGLE, -7640, 7640}, NOBUILDZONEAREA},
+--	{"southedge_corellia_nobuild", -7995, -8000, {RECTANGLE, 8000, -7640}, NOBUILDZONEAREA},
+--	{"eastedge_corellia_nobuild", 7640, -7640, {RECTANGLE, 8000, 7640}, NOBUILDZONEAREA},
 
 	-- Named Regions, POIs and Decor
 	{"sdungeon_rogue_corsec_bunker", 5225, 1567, {CIRCLE, 128}, NOSPAWNAREA + NOBUILDZONEAREA},
@@ -96,18 +96,18 @@ corellia_regions = {
 	{"old_battlefield_nobuild_cor1", 263, 4620, {CIRCLE, 256}, NOBUILDZONEAREA},
 	{"old_battlefield_nobuild_cor2", -1870, -1223, {CIRCLE, 192}, NOBUILDZONEAREA},
 	{"old_battlefield_nobuild_cor3", 3785, -4037, {CIRCLE, 192}, NOBUILDZONEAREA},
-	{"coronet_square_walls", -184.2, -4759.9, {RECTANGLE, -168.1, -4743.8}, LOCKEDAREA},
+--	{"coronet_square_walls", -184.2, -4759.9, {RECTANGLE, -168.1, -4743.8}, LOCKEDAREA},
 
 	-- Cities
 	{"@corellia_region_names:bela_vistal", 6788, -5654, {CIRCLE, 480}, CITY + NOSPAWNAREA},
-	{"@corellia_region_names:coronet", -178, -4504, {CIRCLE, 581}, CITY + NOSPAWNAREA},
+	-- {"@corellia_region_names:coronet", -178, -4504, {CIRCLE, 581}, CITY + NOSPAWNAREA},
 	{"@corellia_region_names:tyrena", -5282, -2526, {CIRCLE, 622}, CITY + NOSPAWNAREA},
 	{"@corellia_region_names:kor_vella", -3512, 3184, {CIRCLE, 758}, CITY + NOSPAWNAREA},
 	{"@corellia_region_names:doaba_guerfel", 3272, 5456, {CIRCLE, 632}, CITY + NOSPAWNAREA},
 	{"@corellia_region_names:vreni_island", -5472, -6272, {CIRCLE, 690}, CITY + NOSPAWNAREA},
 	{"@corellia_region_names:vreni_island_1", -5488, -6288, {CIRCLE, 528}, NOBUILDZONEAREA},
 
-	{"coronet_nobuild_1", -178, -4504, {CIRCLE, 10}, CAMPINGAREA + NOBUILDZONEAREA},
+	-- {"coronet_nobuild_1", -178, -4504, {CIRCLE, 10}, CAMPINGAREA + NOBUILDZONEAREA},
 	{"tyrena_nobuild_1", -5282, -2526, {CIRCLE, 1200}, CAMPINGAREA + NOBUILDZONEAREA},
 	{"bela_vistal_nobuild_1", 6788, -5654, {CIRCLE, 1000}, CAMPINGAREA + NOBUILDZONEAREA},
 	{"vreni_island_nobuild_1", -5472, -6272, {CIRCLE, 1400}, CAMPINGAREA + NOBUILDZONEAREA},
@@ -121,8 +121,8 @@ corellia_regions = {
 	{"@corellia_region_names:central_easy", 825, -1959, {RECTANGLE, 4090, 4570}, SPAWNAREA, {"corellia_central_easy"}, 320},
 	{"@corellia_region_names:central_medium", -2075, -1959, {RECTANGLE, 840, 4570}, SPAWNAREA, {"corellia_central_medium"}, 256},
 	{"@corellia_region_names:central_plains", -3296, -2312, {RECTANGLE, 4224, 1496}, SPAWNAREA + NAMEDREGION, {"corellia_central_plains"}, 32},
-	{"@corellia_region_names:coronest_easy_newbie", -178, -4504, {RING, 581, 1000}, SPAWNAREA + NOWORLDSPAWNAREA, {"coronet_easy_newbie"}, 32},
-	{"@corellia_region_names:coronet_medium_newbie", -178, -4504, {RING, 1000, 1500}, SPAWNAREA + NOWORLDSPAWNAREA, {"coronet_medium_newbie"}, 32},
+	-- {"@corellia_region_names:coronest_easy_newbie", -178, -4504, {RING, 581, 1000}, SPAWNAREA + NOWORLDSPAWNAREA, {"coronet_easy_newbie"}, 32},
+	-- {"@corellia_region_names:coronet_medium_newbie", -178, -4504, {RING, 1000, 1500}, SPAWNAREA + NOWORLDSPAWNAREA, {"coronet_medium_newbie"}, 32},
 	{"@corellia_region_names:doaba_guefel_easy_newbie", 3272, 5456, {RING, 632, 1000}, SPAWNAREA + NOWORLDSPAWNAREA, {"doaba_guerfel_easy_newbie"}, 32},
 	{"@corellia_region_names:doaba_guefel_medium_newbie", 3272, 5456, {RING, 1000, 1500}, SPAWNAREA + NOWORLDSPAWNAREA, {"doaba_guerfel_medium_newbie"}, 32},
 	{"@corellia_region_names:east_sea_coast", 3926, -1559, {RECTANGLE, 7373, 5072}, SPAWNAREA, {"corellia_east_sea_coast"}, 256},
