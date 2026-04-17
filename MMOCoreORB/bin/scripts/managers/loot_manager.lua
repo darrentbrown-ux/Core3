@@ -844,7 +844,7 @@ jediCrystalStats = {
 	},
 	lightsaber_module_krayt_dragon_pearl = {
 		minDamage = 135,
-		maxDamage = 150,
+		maxDamage = 450,
 		minHitpoints = 27000,
 		maxHitpoints = 42000,
 		minHealthSac = -6,
