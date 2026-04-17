@@ -330,16 +330,20 @@ public:
 		skillMods.put(skillMod, value);
 	}
 
+//	bool isWearingArmor(CreatureObject* creo) const {
+//		for (int i = 0; i < creo->getSlottedObjectsSize(); ++i) {
+//			SceneObject* item = creo->getSlottedObject(i);
+//			if (item != nullptr && item->isArmorObject())
+//				return true;
+//		}
+//
+//		return false;
+//	}
 	bool isWearingArmor(CreatureObject* creo) const {
-		for (int i = 0; i < creo->getSlottedObjectsSize(); ++i) {
-			SceneObject* item = creo->getSlottedObject(i);
-			if (item != nullptr && item->isArmorObject())
-				return true;
-		}
-
+		// Override armor check to allow Jedi to wear armor.
+		// Returning false disables the NOJEDIARMOR checks globally.
 		return false;
 	}
-
 	void setCooldownString(String msg) {
 		cooldownString = msg;
 	}
