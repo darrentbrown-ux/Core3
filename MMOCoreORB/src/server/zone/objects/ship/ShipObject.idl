@@ -14,6 +14,7 @@ import engine.service.proto.BaseMessage;
 import server.zone.objects.ship.ai.ShipAiAgent;
 import system.util.SortedVector;
 import system.lang.String;
+import system.thread.Mutex;
 
 include server.zone.TreeEntry;
 include server.zone.objects.scene.SceneObject;
@@ -41,8 +42,11 @@ include server.zone.objects.player.variables.SpaceLaunchPoint;
 include system.util.Vector;
 include engine.util.u3d.Vector3;
 include server.chat.StringIdChatParameter;
+include server.zone.objects.ship.transform.ShipObjectTransform;
+include server.zone.objects.ship.transform.SpaceTransform;
 
 
+@json
 class ShipObject extends TangibleObject {
 	public static final int HYPERSPACE_DELAY = 40;
 	public static final int NAVIGATOR_DELAY = 20;
@@ -58,13 +62,13 @@ class ShipObject extends TangibleObject {
 	public unsigned long controlDeviceID;
 
 	@dereferenced
-	protected transient Reference<ShipRecoveryEvent> shipRecoveryEvent;
-
-	@dereferenced
 	protected transient Reference<ShipDeltaVector> shipDeltaVector;
 
 	@dereferenced
 	protected transient Reference<ShipTargetVector> shipTargetVector;
+
+	@dereferenced
+	protected transient ShipObjectTransform shipTransform;
 
 	protected int totalCellNumber;
 
@@ -132,6 +136,8 @@ class ShipObject extends TangibleObject {
 	protected unsigned int shipFaction;
 
 	protected transient boolean droidFeedback;
+
+	protected transient unsigned int timerTaskCrc;
 
 	// DeltaAutoVariable template <class K, class V, int BaselineName, uint8 DeltaType, int DeltaIndex>
 
@@ -426,6 +432,9 @@ class ShipObject extends TangibleObject {
 	protected DeltaAutoMap componentCRCs;
 
 	@dereferenced
+	protected transient Mutex playersOnBoardMutex;
+
+	@dereferenced
 	protected Vector<unsigned long> playersOnBoard;
 
 	protected string certificationRequired;
@@ -434,6 +443,9 @@ class ShipObject extends TangibleObject {
 
 	@dereferenced
 	protected VectorMap<unsigned int, string> availableDroidCommands;
+
+	@dereferenced
+	protected string cargoString;
 
 	public ShipObject() {
 		Logger.setLoggingName("ShipObject");
@@ -462,7 +474,10 @@ class ShipObject extends TangibleObject {
 		chassisSpeed.set(1.f);
 
 		certificationRequired = "";
+		cargoString = "";
 	}
+
+	public native void finalize();
 
 	public native void notifyLoadFromDatabase();
 
@@ -472,19 +487,13 @@ class ShipObject extends TangibleObject {
 	public native void initializeTransientMembers();
 
 	@preLocked
-	public native void doRecovery(int latency);
+	public native abstract void doRecovery(int latency);
 
 	@preLocked
 	public native float getTotalShipDamage();
 
 	@preLocked
 	public native void repairShip(float repairAmount, boolean decay = true);
-
-	@preLocked
-	public native void scheduleRecovery();
-
-	@preLocked
-	public native void cancelRecovery();
 
 	@dirty
 	@nativeStub
@@ -506,18 +515,22 @@ class ShipObject extends TangibleObject {
 	public abstract native void notifyDissapear(TreeEntry obj);
 
 	@preLocked
-	public abstract native void notifyDespawn(Zone zone);
+	public abstract void notifyDespawn() {
+	}
 
 	@dirty
 	public native void sendDestroyTo(SceneObject player);
 
+	@local
 	public native void notifyInsertToZone(Zone zone);
+
+	public native abstract void notifyRemoveFromZone();
 
 	@local
 	public native abstract void updateZone(boolean lightUpdate, boolean sendPackets = true);
 
-	public abstract native void updatePlayersInShip(boolean lightUpdate, boolean sendPackets = true);
-
+	@dirty
+	public native void broadcastPvpStatusBitmask();
 	/*
 
 		Mutators
@@ -996,7 +1009,7 @@ class ShipObject extends TangibleObject {
 	public void setHyperspacing(boolean value) {
 		hyperspacing = value;
 
-		if (hyperspacing) {
+		if (hyperspacing && !isShipAiAgent()) {
 			setHyperspaceDelay();
 		}
 	}
@@ -1085,6 +1098,9 @@ class ShipObject extends TangibleObject {
 	public native void droidChatter(CreatureObject player, @dereferenced StringIdChatParameter message);
 
 	public native void setDroidCommandDelay(float delay);
+
+	@preLocked
+	public native void resetShipFaction();
 
 	/*
 
@@ -1583,14 +1599,19 @@ class ShipObject extends TangibleObject {
 	@nativeStub
 	public native boolean isShipObject();
 
-	@dirty
+	@read
 	public boolean isHyperspacing() {
 		return hyperspacing;
 	}
 
-	@dirty
+	@read
 	public boolean hasShipWings() {
 		return hasWings;
+	}
+
+	@read
+	public float getWingsOpenSpeed() {
+		return wingsOpenSpeed;
 	}
 
 	@dirty
@@ -1655,6 +1676,10 @@ class ShipObject extends TangibleObject {
 
 	@preLocked
 	@local
+	public native void resetOptionsBitmask(boolean notify = true);
+
+	@preLocked
+	@local
 	public native void setComponentDemolished(unsigned int slot, boolean notify = true, ShipDeltaVector vector = null);
 
 	public native void restartBooster();
@@ -1678,7 +1703,12 @@ class ShipObject extends TangibleObject {
 	@preLocked
 	public abstract native void destroyObjectFromDatabase(boolean destroyContainedObjects = false);
 
+	@preLocked
+	public abstract native void removeAllPlayersFromShip();
+
 	public native CreatureObject getPilot();
+
+	public native CreatureObject getShipGunner();
 
 	public native CreatureObject getShipOperator();
 
@@ -1760,6 +1790,13 @@ class ShipObject extends TangibleObject {
 	@read
 	public native int getReceiverFlags();
 
+	public native boolean isShipDisabled();
+
+	public native boolean isShipDestroyed();
+
+	@read
+	public native boolean isShipDocking();
+
 	public native boolean isComponentInstalled(unsigned int slot);
 
 	public native boolean isComponentFunctional(unsigned int slot);
@@ -1772,10 +1809,13 @@ class ShipObject extends TangibleObject {
 
 	public native float calculateActualDecelerationRate();
 
-	public native float calculateActualMaxSpeed();
+	public abstract native float calculateActualMaxSpeed();
 
 	@dirty
 	public native abstract float getOutOfRangeDistance(unsigned long specialRangeObjectID = 0);
+
+	@dirty
+	public native abstract float getInRangeDistance(boolean lightUpdate);
 
 	@preLocked
 	@local
@@ -1803,7 +1843,11 @@ class ShipObject extends TangibleObject {
 
 	public native void resetEfficiency();
 
+	@local
 	public native void initializeUniqueID(boolean notifyClient = true);
+
+	@local
+	public native void dropUniqueID(boolean notifyClient = true);
 
 	public native boolean canBePilotedBy(CreatureObject player);
 
@@ -1848,5 +1892,52 @@ class ShipObject extends TangibleObject {
 
 	public void setCertificationRequired(final string cert) {
 		certificationRequired = cert;
+	}
+
+	@read
+	public string getCargoString() {
+		return cargoString;
+	}
+
+	public void setCargoString(final string cargo) {
+		cargoString = cargo;
+	}
+
+	public abstract int getSquadronSize() {
+		return 0;
+	}
+
+	@local
+	public native void initializeTransform(@dereferenced final Vector3 position, @dereferenced final Quaternion direction);
+
+	@preLocked
+	@local
+	public native ShipObjectTransform getShipTransform();
+
+	@local
+	@dereferenced
+	public native SpaceTransform getPreviousTransform();
+
+	@local
+	@dereferenced
+	public native SpaceTransform getCurrentTransform();
+
+	@local
+	@dereferenced
+	public native SpaceTransform getNextTransform();
+
+	@local
+	public native float getNextDistance();
+
+	@local
+	public native float getNextRotation();
+
+	@local
+	@dereferenced
+	public abstract native Vector3 getObjectLocationInShip(SceneObject object, @dereferenced final Vector3 objectPosition);
+
+	@local
+	public native unsigned int getTimerTaskCrc() {
+		return timerTaskCrc;
 	}
 }

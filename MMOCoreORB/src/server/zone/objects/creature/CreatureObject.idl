@@ -213,6 +213,8 @@ class CreatureObject extends TangibleObject {
 
 	protected transient string alternateAppearance;
 
+	protected transient unsigned long spawnerID;
+
 	public static final int HUMAN = 0;
 	public static final int RODIAN = 1;
 	public static final int TRANDOSHAN = 2;
@@ -306,6 +308,25 @@ class CreatureObject extends TangibleObject {
 	 */
 	@dirty
 	public native void sendToOwner(boolean doClose = true);
+
+	/**
+	 * Sends only the scene reset portion of sendToOwner (CmdStartScene, ParametersMessage, GuildBaselines)
+	 * Used during hyperspace to separate scene reset from object sends, giving the client
+	 * time to process the scene change before receiving SceneObjectCreate messages
+	 * @pre { this object is locked }
+	 * @post { this object is locked, owner received scene reset packets }
+	 */
+	@dirty
+	public native void sendSceneResetToOwner();
+
+	/**
+	 * Sends only the scene objects portion of sendToOwner (rootParent, close objects, group)
+	 * Used after sendSceneResetToOwner with a delay to give the client time to process CmdStartScene
+	 * @pre { this object is locked }
+	 * @post { this object is locked, owner received scene objects }
+	 */
+	@dirty
+	public native void sendObjectsToOwner(boolean doClose = true);
 
 	/**
 	 * Sends a system message to the client of this object
@@ -1065,6 +1086,11 @@ class CreatureObject extends TangibleObject {
 	 */
 	@preLocked
 	public native void setAlternateAppearance(final string appearanceTeamplate, boolean notifyClient = true);
+
+	@preLocked
+	public void setSpawnerID(unsigned long spawnID) {
+		spawnerID = spawnID;
+	}
 
 	/**
 	 * Cleares a state from the state bitmask
@@ -1913,7 +1939,7 @@ class CreatureObject extends TangibleObject {
 	}
 
 	@read
-	public native boolean hasEffectImmunity(byte effectType);
+	public abstract native boolean hasEffectImmunity(byte effectType);
 
 	@read
 	public abstract native boolean hasDotImmunity(unsigned int dotType);
@@ -2028,6 +2054,11 @@ class CreatureObject extends TangibleObject {
 	@read
 	public float getSwimHeight() {
 		return swimHeight;
+	}
+
+	@read
+	public unsigned long getSpawnerID() {
+		return spawnerID;
 	}
 
 	@mock
