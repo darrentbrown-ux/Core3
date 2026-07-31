@@ -38,6 +38,7 @@
 #include "server/zone/objects/building/PoiBuilding.h"
 #include "server/zone/objects/intangible/TheaterObject.h"
 #include "server/zone/objects/transaction/TransactionLog.h"
+#include "server/zone/managers/credit/CreditManager.h"
 
 Mutex CreatureManagerImplementation::loadMutex;
 
@@ -695,9 +696,9 @@ int CreatureManagerImplementation::notifyDestruction(TangibleObject* destructor,
 				//destructedObject->addCashCredits(credits);
 				ManagedReference<CreatureObject*> highestDamagePlayer = copyThreatMap.getHighestDamagePlayer(); // Get the player who did the most damage
 				if (highestDamagePlayer && highestDamagePlayer->isPlayerCreature()) {
-				        highestDamagePlayer->addCashCredits(credits); // Award credits to the highest damage player
+				        CreditManager::addCashCredits(highestDamagePlayer->getObjectID(), credits); // Award credits to the highest damage player
 				} else {
-				    destructedObject->addCashCredits(credits); // Fallback if no valid player is found
+				    CreditManager::addCashCredits(destructedObject->getObjectID(), credits); // Fallback if no valid player is found
 				}
 
 
